@@ -1,11 +1,18 @@
 import { View } from "react-native";
 
 import BottomRowTools from "@/components/bottom-row-tools";
+import CameraTools from "@/components/camera-tools";
 import MainRowActions from "@/components/main-row-actions";
 import QrCodeButton from "@/components/qr-code-button";
-import { BarcodeScanningResult, CameraMode, CameraView } from "expo-camera";
+import {
+  BarcodeScanningResult,
+  CameraMode,
+  CameraView,
+  FlashMode,
+} from "expo-camera";
 import * as WebBrowser from "expo-web-browser";
 import { useRef, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HomeScreen() {
   const cameraRef = useRef<CameraView>(null);
@@ -13,6 +20,12 @@ export default function HomeScreen() {
   const [qrCodeDetected, setQrCodeDetected] = useState("");
   const [isBrowsing, setIsBrowsing] = useState(false);
   const timeoutRef = useRef<number | null>(null);
+
+  // camera tools state
+  const [cameraZoom, setCameraZoom] = useState(0);
+  const [cameraTorch, setCameraTorch] = useState(false);
+  const [cameraFlash, setCameraFlash] = useState<FlashMode>("off");
+  const [cameraFacing, setCameraFacing] = useState<"front" | "back">("back");
 
   const handleOpenQrCode = async () => {
     setIsBrowsing(true);
@@ -47,21 +60,41 @@ export default function HomeScreen() {
       <CameraView
         ref={cameraRef}
         mode={cameraMode}
+        zoom={cameraZoom}
+        flash={cameraFlash}
+        enableTorch={cameraTorch}
+        facing={cameraFacing}
         style={{ flex: 1 }}
         barcodeScannerSettings={{
           barcodeTypes: ["qr"],
         }}
         onBarcodeScanned={handleBarCodeScanned}
       >
-        {qrCodeDetected ? (
-          <QrCodeButton handleOpenQrCode={handleOpenQrCode} />
-        ) : null}
-        <MainRowActions
-          cameraMode={cameraMode}
-          handleTakePicture={() => {}}
-          isRecording={false}
-        />
-        <BottomRowTools cameraMode={cameraMode} setCameraMode={setCameraMode} />
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={{ flex: 1 }}>
+            {qrCodeDetected ? (
+              <QrCodeButton handleOpenQrCode={handleOpenQrCode} />
+            ) : null}
+            <CameraTools
+              cameraFlash={cameraFlash}
+              cameraTorch={cameraTorch}
+              cameraZoom={cameraZoom}
+              setCameraFacing={setCameraFacing}
+              setCameraFlash={setCameraFlash}
+              setCameraTorch={setCameraTorch}
+              setCameraZoom={setCameraZoom}
+            />
+            <MainRowActions
+              cameraMode={cameraMode}
+              handleTakePicture={() => {}}
+              isRecording={false}
+            />
+            <BottomRowTools
+              cameraMode={cameraMode}
+              setCameraMode={setCameraMode}
+            />
+          </View>
+        </SafeAreaView>
       </CameraView>
     </View>
   );
