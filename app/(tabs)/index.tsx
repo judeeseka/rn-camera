@@ -3,6 +3,7 @@ import { View } from "react-native";
 import BottomRowTools from "@/components/bottom-row-tools";
 import CameraTools from "@/components/camera-tools";
 import MainRowActions from "@/components/main-row-actions";
+import PictureView from "@/components/picture-view";
 import QrCodeButton from "@/components/qr-code-button";
 import {
   BarcodeScanningResult,
@@ -26,6 +27,14 @@ export default function HomeScreen() {
   const [cameraTorch, setCameraTorch] = useState(false);
   const [cameraFlash, setCameraFlash] = useState<FlashMode>("off");
   const [cameraFacing, setCameraFacing] = useState<"front" | "back">("back");
+
+  const [picture, setPicture] = useState("");
+
+  const handleTakePicture = async () => {
+    const response = await cameraRef.current?.takePictureAsync();
+
+    setPicture(response?.uri as string);
+  };
 
   const handleOpenQrCode = async () => {
     setIsBrowsing(true);
@@ -54,6 +63,8 @@ export default function HomeScreen() {
   };
 
   if (isBrowsing) return <></>;
+
+  if (picture) return <PictureView picture={picture} setPicture={setPicture} />;
 
   return (
     <View style={{ flex: 1 }}>
@@ -86,7 +97,7 @@ export default function HomeScreen() {
             />
             <MainRowActions
               cameraMode={cameraMode}
-              handleTakePicture={() => {}}
+              handleTakePicture={handleTakePicture}
               isRecording={false}
             />
             <BottomRowTools
