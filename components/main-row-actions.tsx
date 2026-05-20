@@ -84,7 +84,7 @@ const MainRowActions = ({
                   ? "ellipse-outline"
                   : isRecording
                     ? "radio-button-on-outline"
-                    : "radio-button-off-outline"
+                    : "radio-button-off"
               }
               size={90}
               type="hierarchical"

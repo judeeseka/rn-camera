@@ -5,6 +5,7 @@ import CameraTools from "@/components/camera-tools";
 import MainRowActions from "@/components/main-row-actions";
 import PictureView from "@/components/picture-view";
 import QrCodeButton from "@/components/qr-code-button";
+import VideoComponentView from "@/components/video-component-view";
 import {
   BarcodeScanningResult,
   CameraMode,
@@ -29,11 +30,24 @@ export default function HomeScreen() {
   const [cameraFacing, setCameraFacing] = useState<"front" | "back">("back");
 
   const [picture, setPicture] = useState("");
+  const [video, setVideo] = useState("");
+  const [isRecording, setIsRecording] = useState(false);
 
   const handleTakePicture = async () => {
     const response = await cameraRef.current?.takePictureAsync();
 
     setPicture(response?.uri as string);
+  };
+
+  const toggleRecord = async () => {
+    if (isRecording) {
+      cameraRef.current?.stopRecording();
+      setIsRecording(false);
+    } else {
+      setIsRecording(true);
+      const response = await cameraRef.current?.recordAsync();
+      setVideo(response?.uri as string);
+    }
   };
 
   const handleOpenQrCode = async () => {
@@ -66,6 +80,8 @@ export default function HomeScreen() {
 
   if (picture) return <PictureView picture={picture} setPicture={setPicture} />;
 
+  if (video) return <VideoComponentView video={video} setVideo={setVideo} />;
+
   return (
     <View style={{ flex: 1 }}>
       <CameraView
@@ -97,8 +113,10 @@ export default function HomeScreen() {
             />
             <MainRowActions
               cameraMode={cameraMode}
-              handleTakePicture={handleTakePicture}
-              isRecording={false}
+              handleTakePicture={
+                cameraMode === "picture" ? handleTakePicture : toggleRecord
+              }
+              isRecording={isRecording}
             />
             <BottomRowTools
               cameraMode={cameraMode}
