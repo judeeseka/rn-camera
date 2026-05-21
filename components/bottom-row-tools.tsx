@@ -13,7 +13,7 @@ interface BottomRowToolsProps {
 const BottomRowTools = ({ cameraMode, setCameraMode }: BottomRowToolsProps) => {
   return (
     <View style={[styles.directionRowItemsCenter, styles.bottomContainer]}>
-      <Link href={"/"} asChild>
+      <Link href={"/media-library"} asChild>
         <IconButton
           androidName="library"
           iosName="photo.stack"

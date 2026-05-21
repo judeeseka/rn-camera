@@ -29,8 +29,10 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="modal"
-          options={{ presentation: "modal", title: "Modal" }}
+          name="media-library"
+          options={{
+            presentation: "modal",
+          }}
         />
       </Stack>
       <StatusBar style="auto" />
